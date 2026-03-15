@@ -8,16 +8,57 @@ router = APIRouter(prefix="/api/cricket", tags=["cricket"])
 async def fetch_ipl_matches(
     year: str = Query("2026", description="IPL year"),
 ):
-    """Fetch IPL m matches from cricket API"""
+    """Fetch IPL matches from cricket API and save to CSV"""
     try:
-        # In production, implement actual API call via cricket_fetcher.fetch_ipl_matches(year)
-        # For now, return sample message
+        import pandas as pd
+        matches = await cricket_fetcher.fetch_ipl_matches(year)
+
+        if not matches:
+            return {
+                "success": False,
+                "message": "No matches found. Make sure CRICKET_API_KEY is set in backend/.env",
+                "total_matches": 0,
+                "year": year,
+                "instruction": "Get free key from https://cricapi.com and add to .env as CRICKET_API_KEY=your_key",
+            }
+
+        # Convert CricAPI response to expected format
+        processed_matches = []
+        for match in matches:
+            try:
+                processed_matches.append({
+                    "match_id": match.get("id"),
+                    "date": match.get("date"),
+                    "batting_first_team": match.get("team1") or match.get("teams", ["", ""])[0],
+                    "batting_second_team": match.get("team2") or match.get("teams", ["", ""])[1],
+                    "venue": match.get("venue", ""),
+                    "result": match.get("result", ""),
+                    "runs_team1": match.get("score1", {}).get("runs", 0) if isinstance(match.get("score1"), dict) else 0,
+                    "runs_team2": match.get("score2", {}).get("runs", 0) if isinstance(match.get("score2"), dict) else 0,
+                    "wickets_team1": match.get("score1", {}).get("wickets", 0) if isinstance(match.get("score1"), dict) else 0,
+                    "wickets_team2": match.get("score2", {}).get("wickets", 0) if isinstance(match.get("score2"), dict) else 0,
+                })
+            except Exception:
+                continue
+
+        if not processed_matches:
+            return {
+                "success": False,
+                "message": "Could not process matches from API response",
+                "total_matches": 0,
+                "year": year,
+            }
+
+        # Save to CSV
+        df = pd.DataFrame(processed_matches)
+        count = cricket_processing.save_cricket_matches(df)
+
         return {
             "success": True,
-            "message": f"To fetch IPL {year} matches, configure CricAPI key in .env",
-            "total_matches": 0,
+            "message": f"Successfully fetched and saved {count} IPL {year} matches",
+            "total_matches": count,
             "year": year,
-            "instruction": "Set CRICKET_API_KEY in backend/.env and call this endpoint",
+            "next_step": "Click 'Train Model' in the dashboard to train predictions",
         }
     except HTTPException:
         raise

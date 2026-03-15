@@ -32,26 +32,27 @@ SEASONS = ["2025", "2026"]
 
 async def fetch_ipl_matches(year: str = "2026") -> list[dict]:
     """
-    Fetch cricket IPL matches from API
+    Fetch cricket IPL matches from CricAPI
 
-    In production, use:
-    - CricAPI: https://api.cricapi.com/v2/matches?leagues=ipl&year=2026
-    - Cricket-Data: https://api.cricket-data.com/matches
-
-    For now, returns sample data structure
+    Uses CricAPI: https://api.cricapi.com/v2/matches?leagues=ipl&year=2026
     """
-    # In production, replace with real API call:
-    # async with httpx.AsyncClient(timeout=30.0) as client:
-    #     url = "https://api.cricapi.com/v2/matches"
-    #     resp = await client.get(url, params={
-    #         "apikey": settings.CRICKET_API_KEY,
-    #         "leagues": "ipl",
-    #         "year": year
-    #     })
-    #     return resp.json().get("data", [])
+    if not settings.CRICKET_API_KEY:
+        return []
 
-    # Return empty list (will be populated via API)
-    return []
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            url = "https://api.cricapi.com/v2/matches"
+            resp = await client.get(url, params={
+                "apikey": settings.CRICKET_API_KEY,
+                "leagues": "ipl",
+                "year": year
+            })
+            data = resp.json()
+            matches = data.get("data", [])
+            return matches if matches else []
+    except Exception as e:
+        print(f"Error fetching IPL matches: {e}")
+        return []
 
 
 async def fetch_team_details(team_name: str) -> dict:
