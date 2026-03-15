@@ -26,21 +26,35 @@ async def fetch_ipl_matches(
         processed_matches = []
         for match in matches:
             try:
+                team1 = match.get("team1") or match.get("teams", ["", ""])[0]
+                team2 = match.get("team2") or match.get("teams", ["", ""])[1]
+                runs_team1 = match.get("score1", {}).get("runs", 0) if isinstance(match.get("score1"), dict) else 0
+                runs_team2 = match.get("score2", {}).get("runs", 0) if isinstance(match.get("score2"), dict) else 0
+                result_text = match.get("result", "")
+
+                # Determine winner: team1_win or team2_win
+                if runs_team1 > runs_team2:
+                    result = "team1_win"
+                elif runs_team2 > runs_team1:
+                    result = "team2_win"
+                else:
+                    result = "team2_win"  # Default to team2 if tied
+
                 processed_matches.append({
                     "match_id": match.get("id"),
                     "date": match.get("date"),
-                    "batting_first_team": match.get("team1") or match.get("teams", ["", ""])[0],
-                    "batting_second_team": match.get("team2") or match.get("teams", ["", ""])[1],
+                    "batting_first_team": team1,
+                    "batting_second_team": team2,
                     "venue": match.get("venue", ""),
-                    "result": match.get("result", ""),
-                    "team1_runs": match.get("score1", {}).get("runs", 0) if isinstance(match.get("score1"), dict) else 0,
-                    "team2_runs": match.get("score2", {}).get("runs", 0) if isinstance(match.get("score2"), dict) else 0,
+                    "result": result,
+                    "team1_runs": runs_team1,
+                    "team2_runs": runs_team2,
                     "team1_wickets": match.get("score1", {}).get("wickets", 0) if isinstance(match.get("score1"), dict) else 0,
                     "team2_wickets": match.get("score2", {}).get("wickets", 0) if isinstance(match.get("score2"), dict) else 0,
-                    "margin": 0,
-                    "margin_type": "",
+                    "margin": abs(runs_team1 - runs_team2),
+                    "margin_type": "runs",
                 })
-            except Exception:
+            except Exception as e:
                 continue
 
         if not processed_matches:
