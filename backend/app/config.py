@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     SPORTSDB_API_KEY: str = "3"
     SPORTSDB_BASE_URL: str = "https://www.thesportsdb.com/api/v1/json"
+    CRICKET_API_KEY: str = ""
     FRONTEND_URL: str = "http://localhost:5173"
     DATA_DIR: str = "data"
     MODEL_DIR: str = "trained_models"
