@@ -8,7 +8,7 @@ router = APIRouter(prefix="/api/cricket", tags=["cricket"])
 async def fetch_ipl_matches(
     year: str = Query("2026", description="IPL year"),
 ):
-    """Fetch IPL matches from cricket API and save to CSV"""
+    """Fetch IPL matches from cricket API and save to CSV for training 2026 predictions"""
     try:
         import pandas as pd
         matches = await cricket_fetcher.fetch_ipl_matches(year)
@@ -53,12 +53,19 @@ async def fetch_ipl_matches(
         df = pd.DataFrame(processed_matches)
         count = cricket_processing.save_cricket_matches(df)
 
+        # Determine message based on year
+        if year == "2026":
+            message = f"✅ Loaded {count} IPL matches from 2024-2025-2026 for training 2026 predictions"
+        else:
+            message = f"✅ Loaded {count} IPL {year} matches"
+
         return {
             "success": True,
-            "message": f"Successfully fetched and saved {count} IPL {year} matches",
+            "message": message,
             "total_matches": count,
             "year": year,
-            "next_step": "Click 'Train Model' in the dashboard to train predictions",
+            "next_step": "Click 'Train Model' to train predictions using historical data",
+            "training_strategy": "Multi-year historical data (2024-2025) used to predict 2026",
         }
     except HTTPException:
         raise
