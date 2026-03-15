@@ -33,10 +33,12 @@ async def fetch_ipl_matches(
                     "batting_second_team": match.get("team2") or match.get("teams", ["", ""])[1],
                     "venue": match.get("venue", ""),
                     "result": match.get("result", ""),
-                    "runs_team1": match.get("score1", {}).get("runs", 0) if isinstance(match.get("score1"), dict) else 0,
-                    "runs_team2": match.get("score2", {}).get("runs", 0) if isinstance(match.get("score2"), dict) else 0,
-                    "wickets_team1": match.get("score1", {}).get("wickets", 0) if isinstance(match.get("score1"), dict) else 0,
-                    "wickets_team2": match.get("score2", {}).get("wickets", 0) if isinstance(match.get("score2"), dict) else 0,
+                    "team1_runs": match.get("score1", {}).get("runs", 0) if isinstance(match.get("score1"), dict) else 0,
+                    "team2_runs": match.get("score2", {}).get("runs", 0) if isinstance(match.get("score2"), dict) else 0,
+                    "team1_wickets": match.get("score1", {}).get("wickets", 0) if isinstance(match.get("score1"), dict) else 0,
+                    "team2_wickets": match.get("score2", {}).get("wickets", 0) if isinstance(match.get("score2"), dict) else 0,
+                    "margin": 0,
+                    "margin_type": "",
                 })
             except Exception:
                 continue
