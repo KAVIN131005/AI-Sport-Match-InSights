@@ -42,3 +42,10 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
